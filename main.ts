@@ -33,7 +33,7 @@ const CLOSE_BRACE = 0x7d; // }
 
 function main() {
   const inputName = fs
-    .readdirSync("/input")
+    .readdirSync(INPUT_DIR)
     .find((name) => name.endsWith(".in"));
   if (!inputName) throw new Error("no .in file in " + INPUT_DIR);
   const data = fs.readFileSync(path.join(INPUT_DIR, inputName));
