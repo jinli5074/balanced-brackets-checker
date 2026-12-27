@@ -17,6 +17,12 @@
 const fs = require("node:fs");
 const path = require("node:path");
 
+// The grader mounts the input at /input and the output at /output. The
+// kit's local process driver mounts nothing and passes the directories in
+// these variables instead, so they take precedence when set.
+const INPUT_DIR = process.env.MAKEFUN_INPUT_DIR || "/input";
+const OUTPUT_DIR = process.env.MAKEFUN_OUTPUT_DIR || "/output";
+
 const LF = 0x0a;
 const OPEN_PAREN = 0x28; // (
 const CLOSE_PAREN = 0x29; // )
@@ -29,8 +35,8 @@ function main() {
   const inputName = fs
     .readdirSync("/input")
     .find((name) => name.endsWith(".in"));
-  if (!inputName) throw new Error("no .in file in /input");
-  const data = fs.readFileSync(path.join("/input", inputName));
+  if (!inputName) throw new Error("no .in file in " + INPUT_DIR);
+  const data = fs.readFileSync(path.join(INPUT_DIR, inputName));
 
   // Stack of the closers expected for the brackets currently open on this
   // line. Depth can reach 10,800, so it grows by doubling instead of being
@@ -79,10 +85,10 @@ function main() {
     // Every other byte is ignored.
   }
 
-  fs.mkdirSync("/output", { recursive: true });
+  fs.mkdirSync(OUTPUT_DIR, { recursive: true });
   const outputName = inputName.slice(0, -".in".length) + ".out";
   const answer = verdicts.length === 0 ? "" : verdicts.join("\n") + "\n";
-  fs.writeFileSync(path.join("/output", outputName), answer);
+  fs.writeFileSync(path.join(OUTPUT_DIR, outputName), answer);
 }
 
 main();
